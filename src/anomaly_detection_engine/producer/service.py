@@ -1,7 +1,7 @@
 import psutil
 import time
 import asyncio
-from anomaly_detection_engine.core.schema import SystemMetrics, Metrics
+from anomaly_detection_engine.schemas.schema import SystemMetrics, Metrics
 from sse_starlette.event import ServerSentEvent
 
 SLEEP_TIME: float = 0.1
@@ -60,4 +60,3 @@ async def get_metrics(shutdown_event: asyncio.Event):
         )
         
         await asyncio.sleep(SLEEP_TIME)
-

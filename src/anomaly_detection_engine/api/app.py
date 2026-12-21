@@ -1,8 +1,7 @@
 import asyncio
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from anomaly_detection_engine.stages.producer.router import producer
-
+from anomaly_detection_engine.api.routes.producer import producer
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

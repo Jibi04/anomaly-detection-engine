@@ -1,0 +1,19 @@
+import asyncio
+from fastapi import Depends, APIRouter
+from fastapi.responses import JSONResponse
+from anomaly_detection_engine.api.routes.base import create_event_stream
+from anomaly_detection_engine.producer.service import get_metrics
+from anomaly_detection_engine.api.dependencies import get_producer_event
+
+producer = APIRouter(prefix="/producer")
+
+@producer.get("/stream")
+async def stream(event: asyncio.Event = Depends(get_producer_event)):
+    return create_event_stream(
+        get_metrics(event)
+    )
+
+@producer.get("/stop")
+def stop(event: asyncio.Event = Depends(get_producer_event)):
+    event.set()
+    return JSONResponse({"status": 'stopped'})
