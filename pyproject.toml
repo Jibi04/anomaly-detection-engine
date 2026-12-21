@@ -1,0 +1,26 @@
+[project]
+name = "anomaly-detection-engine"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Jibi", email = "jibibarjiphilip@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.4",
+    "httpx>=0.29.0",
+    "httpx-sse>=0.4.3",
+    "psutil>=7.2.2",
+    "pydantic>=2.14.4",
+    "sse-starlette>=4.0.1",
+    "uvicorn[standard]>=0.58.0",
+    "websockets>=17.4",
+]
+
+[project.scripts]
+anomaly-detection-engine = "anomaly_detection_engine:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"
