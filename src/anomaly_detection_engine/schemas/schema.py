@@ -2,7 +2,29 @@ import time
 import socket
 from pydantic import BaseModel, Field
 from dataclasses import dataclass
+from enum import StrEnum
 
+class EventType(StrEnum):
+    RESULTS = "results"
+    METRICS = "metrics"
+class SystemStatus(StrEnum):
+    WARNING = "warning"
+    NORMAL = "normal"
+    HIGH = "high"
+    CRITICAL = "critical"
+class DetectionResults(BaseModel):
+    metric: str
+    observed_value: float
+    anomaly_score: float
+    is_anomaly: bool
+    metadata: dict[str, str | float] = Field(default_factory=dict)
+class TranslatedEvent(BaseModel):
+    event_type: EventType
+    status: SystemStatus
+    title: str
+    message: str
+    evidence: DetectionResults
+    recommendation: str | None = None
 class SystemMetrics(BaseModel):
     timestamp: float = Field(default_factory=time.time)
     hostname: str = Field(default_factory=socket.gethostname)
