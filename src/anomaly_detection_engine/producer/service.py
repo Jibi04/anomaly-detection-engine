@@ -2,7 +2,7 @@ import psutil
 import time
 import logging
 import asyncio
-from anomaly_detection_engine.schemas.schema import SystemMetrics, Metrics, RawMetrics, NetworkIOMetrics, VirtualMemoryMetrics, DiskMetrics
+from anomaly_detection_engine.schemas.metrics_schema import SystemMetrics, Metrics, RawMetrics, NetworkIOMetrics, VirtualMemoryMetrics, DiskMetrics
 from sse_starlette.event import ServerSentEvent
 
 SLEEP_TIME: float = 0.1
