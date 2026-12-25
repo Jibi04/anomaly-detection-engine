@@ -1,47 +1,57 @@
 from rich.console import Group
 from anomaly_detection_engine.client.cards.footer_card import footer
 from anomaly_detection_engine.client.cards.header_card import header
-from anomaly_detection_engine.client.cards.overview_card import overview
+from anomaly_detection_engine.client.dashboards.metrics.cpu import cpu_main
+
 
 layout = {
-    "main": lambda state, status: Group(
+    # "main": lambda metric_snapshot, connection_status: Group(
+    #     header(
+    #         active_layer="SYSTEM MONITOR",
+    #         connection_status=connection_status
+    #     ),
+    #     overview(metric_snapshot),
+    #     footer()
+    # ),
+    "cpu": lambda metric_snapshot, connection_status: Group(
         header(
-            component="SYSTEM MONITOR",
-            status=status
+            active_layer="CPU MONITOR",
+            connection_status=connection_status
         ),
-        overview(state),
-        footer()
-    ),
-    "cpu": lambda state, status: Group(
-        header(
-            component="CPU MONITOR",
-            status=status
-        ),
-        overview(state),
+        cpu_main(metric_snapshot),
         footer("cpu")
     ),
-    "memory": lambda state, status: Group(
-        header(
-            component="MEMORY MONITOR",
-            status=status
-        ),
-        overview(state),
-        footer("memory")
-    ),
-    "disk": lambda state, status: Group(
-        header(
-            component="DISK MONITOR",
-            status=status
-        ),
-        overview(state),
-        footer("disk")
-    ),
-    "network": lambda state, status: Group(
-        header(
-            component="NETWORK MONITOR",
-            status=status
-        ),
-        overview(state),
-        footer("network")
-    )
+    # "memory": lambda metric_snapshot, connection_status: Group(
+    #     header(
+    #         active_layer="MEMORY MONITOR",
+    #         connection_status=connection_status
+    #     ),
+    #     mem(metric_snapshot),
+    #     footer("memory")
+    # ),
+    # "disk": lambda metric_snapshot, connection_status: Group(
+    #     header(
+    #         active_layer="DISK MONITOR",
+    #         connection_status=connection_status
+    #     ),
+    #     disk(metric_snapshot),
+    #     footer("disk")
+    # ),
+    # "network": lambda metric_snapshot, connection_status: Group(
+    #     header(
+    #         active_layer="NETWORK MONITOR",
+    #         connection_status=connection_status
+    #     ),
+    #     network(metric_snapshot),
+    #     footer("network")
+    # )
 }
+
+
+EVENT_MAP = {
+    "cpu": lambda event: event.cpu,
+    "network": lambda event: event.network,
+    "disk": lambda event: event.disk,
+    "memory": lambda event: event.memory
+}
+
