@@ -3,10 +3,11 @@ from rich.console import Console
 from rich.panel import Panel
 from typing import Literal
 from datetime import datetime
+from anomaly_detection_engine.schemas.dashboard_schema import ConnectionStatus
 
 def header(
-        component: str = "system monitor",
-        status: Literal["live", "connecting", "offline", ""] = "offline",
+        active_layer: str,
+        connection_status: ConnectionStatus,
         version: str = "v1.0"
 ):
     table = Table.grid(expand=True)
@@ -15,7 +16,7 @@ def header(
     table.add_column(justify="center", ratio=1)
     table.add_column(justify="right", ratio=1)
 
-    match status:
+    match connection_status:
         case "live":
             status_style = "[bold green]"
         case "connecting":
@@ -26,14 +27,14 @@ def header(
     table.add_row(
         f"[bold green]THEODORE",
         "",
-        f"{status_style}{status.capitalize()}"
+        f"{status_style}{connection_status.capitalize()}"
     )
 
     now = datetime.now().astimezone()
     date = now.strftime("%A, %d %b %Y")
 
     table.add_row(
-        component.upper(),
+        active_layer.upper(),
         date,
         version,
         style="magenta"
@@ -43,4 +44,4 @@ def header(
 
 if __name__ == "__main__":
     console = Console()
-    console.print(header(status="live", component="CPU"))
+    console.print(header(connection_status=ConnectionStatus.LIVE, active_layer="CPU"))
