@@ -12,13 +12,13 @@ def footer(active_metric: str | None = None):
 
     match active_metric:
         case "cpu":
-            row1 = ["[bold yellow][1] CPU [/]", "[2] MEMORY ", "[3] NETWORK ", "[4] DISK"]
+            row1 = ["[bold dim][1] CPU [/]", "[2] MEMORY ", "[3] NETWORK ", "[4] DISK"]
         case "memory":
-            row1 = ["[1] CPU", "[bold yellow][2] MEMORY[/]", "[3] NETWORK", "[4] DISK"]
+            row1 = ["[1] CPU", "[bold dim][2] MEMORY[/]", "[3] NETWORK", "[4] DISK"]
         case "network":
-            row1 = ["[1] CPU", "[2] MEMORY", "[bold yellow][3] NETWORK[/]", "[4] DISK"]
+            row1 = ["[1] CPU", "[2] MEMORY", "[bold dim][3] NETWORK[/]", "[4] DISK"]
         case "disk":
-            row1 = ["[1] CPU", "[2] MEMORY", "[3] NETWORK", "[bold yellow][4] DISK[/]"]
+            row1 = ["[1] CPU", "[2] MEMORY", "[3] NETWORK", "[bold dim][4] DISK[/]"]
         case _:
             row1 = ["[1] CPU", "[2] MEMORY", "[3] NETWORK", "[4] DISK"]
 
