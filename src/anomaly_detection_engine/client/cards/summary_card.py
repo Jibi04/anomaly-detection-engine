@@ -2,17 +2,17 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 from rich.box import SIMPLE
-from rich.console import Group, ConsoleRenderable, RichCast
-from typing import Union
+from rich.console import Group
 from anomaly_detection_engine.client.dashboards.metrics.references import metadata
 from anomaly_detection_engine.client.dashboards.styles import bold_dim, cyan_dim, bold
+from anomaly_detection_engine.infrastructure.types import RenderableType
+from anomaly_detection_engine.schemas.translator_schema import MetricType
 
-RenderableType = Union[ConsoleRenderable, RichCast, str]
 def summary_card(
-        metric: str, 
+        metric_type: MetricType,
         renderable: RenderableType
     ):
-    metric_ref = metadata[metric]
+    metric_ref = metadata[metric_type]
     supporting = ", ".join(metric_ref.get("supporting", []))
     title = metric_ref.get("title", "").capitalize()
     engine = metric_ref.get("engine", "").capitalize()
@@ -23,7 +23,7 @@ def summary_card(
     table.add_column()
 
     table.add_row(
-        Text(metric.upper(), style=bold),
+        Text(metric_type.upper(), style=bold),
         Panel(engine, expand=False, style=cyan_dim)
     )
 

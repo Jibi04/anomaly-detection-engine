@@ -1,7 +1,8 @@
 import typer
 import uvicorn
-
+from anomaly_detection_engine.client.main import producer_app
 app = typer.Typer()
+app.add_typer(producer_app, name="producer")
 
 @app.command()
 def api():

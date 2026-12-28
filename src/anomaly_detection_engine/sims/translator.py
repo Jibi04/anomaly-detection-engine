@@ -1,73 +1,48 @@
-import asyncio
-from anomaly_detection_engine.schemas.translator_schema import (
-    MetricReport, 
-    MetricsOverview, 
-    MetricAssessment, 
-    MetricStatus,
-)
+import random
+from anomaly_detection_engine.schemas.translator_schema import MetricsOverview, MetricReport, MetricType, MetricAssessment, MetricStatus
+from anomaly_detection_engine.sims import producer_queue, translator_queue
 
-from anomaly_detection_engine.producer.service import Producer
+METRICS = [MetricType.CPU, MetricType.NETWORK, MetricType.MEMORY, MetricType.DISK]
+class Translator:
+    async def translate(self) -> None:
+        print("Translator Running.")
+        while True:
+            try:
+                self.sys_metrics = await producer_queue.get()
+                self.context = self.sys_metrics.metrics
+                metrics_overview = self.__translate_metric_numbers()
+                await translator_queue.put(metrics_overview)
+            except KeyboardInterrupt:
+                break
+        print("Translator Shutdown")
 
-context = Producer(event=asyncio.Event()).snapshot
+    def generate_report(self, metric: MetricType) -> MetricReport:
+        title = TITLE_MAP.get(metric, "")
+        metric_info = self.__algorithm_response(metric=metric)
+        status = random.choice([MetricStatus.CRITICAL, MetricStatus.NORMAL, MetricStatus.WARNING, MetricStatus.HIGH])
+        return MetricReport(title=title, metric_info=metric_info, status=status)
+    
+    def __translate_metric_numbers(self):
+        generated_report = {}
+        for metric in METRICS:
+            generated_report[metric] = self.generate_report(metric)
+        return MetricsOverview(**generated_report)
 
-cpu = MetricReport(
-    title = "CPU-UTILIZATION",
-    metric_info=MetricAssessment(
-        metric_parent="cpu",
-        metric="cpu_percent",
-        is_anomaly=False,
-        anomaly_score=0.0,
-        observed_value=23.0,
-        context=context
-    ),
-    status=MetricStatus.NORMAL,
-    recommendation="Turn off the bloody PC",
-    intelligence="PC is mad slow everything is on at once snr man."
-)
+    def __algorithm_response(self, metric: MetricType) -> MetricAssessment:
+        return MetricAssessment(
+            metric=metric,
+            context=self.context,
+            **algorithm_response()
+        )
 
-memory = MetricReport(
-    title = "Memory Utilization",
-    metric_info=MetricAssessment(
-        metric_parent="memory",
-        metric="memory_percent",
-        is_anomaly=True,
-        anomaly_score=0.6,
-        observed_value=79.0,
-        context=context
-    ),
-    status=MetricStatus.WARNING
-)
+algorithm_response = lambda: {
+        "is_anomaly": random.choice([True, False]),
+        "anomaly_score": random.randint(1, 10),
+    }
 
-network = MetricReport(
-    title = "Network Performance",
-    metric_info=MetricAssessment(
-        metric_parent="network",
-        metric="bytes_recieved_rate",
-        is_anomaly=False,
-        anomaly_score=0.0,
-        observed_value=3,
-        context=context
-    ),
-    status=MetricStatus.NORMAL
-)
-
-disk = MetricReport(
-    title = "Disk Utilization",
-    metric_info=MetricAssessment(
-        metric_parent="disk",
-        metric="disk_percent",
-        is_anomaly=True,
-        anomaly_score=0.7,
-        observed_value=93.0,
-        context=context
-    ),
-    status=MetricStatus.CRITICAL
-)
-
-dashboard = MetricsOverview(
-    cpu=cpu,
-    memory=memory,
-    network=network,
-    disk=disk
-)
-
+TITLE_MAP = {
+    "cpu": "CPU Utilization",
+    "memory": "Memory Evaluation",
+    "Disk": "Disk Capacity",
+    "network": "Network Strength"
+    }

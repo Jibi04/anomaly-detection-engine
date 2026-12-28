@@ -6,15 +6,15 @@ from rich.rule import Rule
 from rich.console import Console, Group
 from anomaly_detection_engine.client.cards.summary_card import summary_card
 from anomaly_detection_engine.client.cards.anomaly_card import anomaly_analysis
-from anomaly_detection_engine.sims.translator import dashboard
-from anomaly_detection_engine.schemas.translator_schema import MetricReport
-from anomaly_detection_engine.client.dashboards.styles import bold, cyan_dim, get_style_from_status, bold_dim
+# from anomaly_detection_engine.sims.translator import dashboard
+from anomaly_detection_engine.schemas.translator_schema import MetricReport, MetricType
+from anomaly_detection_engine.client.dashboards.styles import bold, cyan_dim, get_style_from_status, bold_dim, rule
 from anomaly_detection_engine.client.dashboards.metrics.references import metadata
 
 
 append_pcg = lambda core: f"{core:.2f}%"
 
-def cpu_overview(snapshot: MetricReport):
+def cpu_overview(snapshot: MetricReport) -> Panel:
     cores_percent: tuple[float] = snapshot.metric_info.metadata.per_core_util
 
     metrics = []
@@ -22,18 +22,16 @@ def cpu_overview(snapshot: MetricReport):
         metrics.append(f"C{i}: {pcg}%")
     metrics_report = Group(*metrics)
 
-    return summary_card(metric="cpu", renderable=metrics_report)
+    return summary_card(metric_type=MetricType.CPU, renderable=metrics_report)
 
 def cpu_utilization(snapshot: MetricReport, section: str = "CPU Performance") -> Panel:
-    header = Rule(
-        Text(section, style=bold_dim),
-        align="center"
-        )
+    header = rule(section)
     table = Table.grid(expand=True)
     table.add_column()
     table.add_column()
     table.add_column()
     table.add_column()
+
 
     cpu_context = snapshot.metric_info.metadata.cpu_times_percent
     status = snapshot.status.upper()
@@ -72,10 +70,7 @@ def cpu_breakdown(snapshot: MetricReport, title: str = "Per-core Utilization", s
     )
     section_title.append("\n")
     
-    header = Rule(
-        Text(section, style=bold_dim, justify="left"),
-        align="center"
-        )
+    header = rule(section)
     
     table = Table.grid(expand=True)
     cpu_cores = snapshot.metric_info.metadata.per_core_util
@@ -121,4 +116,4 @@ if __name__ == "__main__":
     # console.print(cpu_breakdown(dashboard.cpu))
     # console.print(anomaly_analysis(dashboard.cpu))
 
-    console.print(cpu_main(dashboard.cpu))
+    # console.print(cpu_main(dashboard.cpu))

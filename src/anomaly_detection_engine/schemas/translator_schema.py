@@ -10,11 +10,9 @@ class MetricStatus(StrEnum):
     CRITICAL = "critical"
 
 class MetricAssessment(Base):
-    metric_parent: str
     metric: str
     is_anomaly: bool
     anomaly_score: float
-    observed_value: float
     context: MetricsSnapshot
 
     @property
@@ -25,7 +23,7 @@ class MetricAssessment(Base):
             "disk": self.context.disk,
             "memory": self.context.memory
         }
-        return metrics_map[self.metric_parent]
+        return metrics_map[self.metric]
 
 class MetricReport(Base):
     title: str

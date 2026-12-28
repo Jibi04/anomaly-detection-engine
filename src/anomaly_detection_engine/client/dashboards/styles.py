@@ -1,4 +1,5 @@
 from rich.style import Style
+from rich.rule import Rule
 import math
 import time
 
@@ -10,6 +11,8 @@ bold_yellow = Style(color="yellow", bold=True)
 bold_magenta = Style(color="magenta", bold=True)
 bold = Style(bold=True)
 bold_dim_strike = Style(dim=True, bold=True, strike=True)
+
+rule = lambda text: Rule(text, style=bold_dim)
 
 def get_style_from_status(status: str):
     match status.lower():

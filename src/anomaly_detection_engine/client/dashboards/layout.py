@@ -2,6 +2,7 @@ from rich.console import Group
 from anomaly_detection_engine.client.cards.footer_card import footer
 from anomaly_detection_engine.client.cards.header_card import header
 from anomaly_detection_engine.client.dashboards.metrics.cpu import cpu_main
+from anomaly_detection_engine.client.dashboards.metrics.memory import memory_main
 
 
 layout = {
@@ -13,7 +14,7 @@ layout = {
     #     overview(metric_snapshot),
     #     footer()
     # ),
-    "cpu": lambda metric_snapshot, connection_status: Group(
+    "1": lambda metric_snapshot, connection_status: Group(
         header(
             active_layer="CPU MONITOR",
             connection_status=connection_status
@@ -21,15 +22,15 @@ layout = {
         cpu_main(metric_snapshot),
         footer("cpu")
     ),
-    # "memory": lambda metric_snapshot, connection_status: Group(
-    #     header(
-    #         active_layer="MEMORY MONITOR",
-    #         connection_status=connection_status
-    #     ),
-    #     mem(metric_snapshot),
-    #     footer("memory")
-    # ),
-    # "disk": lambda metric_snapshot, connection_status: Group(
+    "2": lambda metric_snapshot, connection_status: Group(
+        header(
+            active_layer="MEMORY MONITOR",
+            connection_status=connection_status
+        ),
+        memory_main(metric_snapshot),
+        footer("memory")
+    ),
+    # "3": lambda metric_snapshot, connection_status: Group(
     #     header(
     #         active_layer="DISK MONITOR",
     #         connection_status=connection_status
@@ -37,7 +38,7 @@ layout = {
     #     disk(metric_snapshot),
     #     footer("disk")
     # ),
-    # "network": lambda metric_snapshot, connection_status: Group(
+    # "4": lambda metric_snapshot, connection_status: Group(
     #     header(
     #         active_layer="NETWORK MONITOR",
     #         connection_status=connection_status
@@ -55,3 +56,5 @@ EVENT_MAP = {
     "memory": lambda event: event.memory
 }
 
+if __name__ == "__main__":
+    print(list(layout.keys()))

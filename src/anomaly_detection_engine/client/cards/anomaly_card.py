@@ -1,19 +1,15 @@
 from rich.text import Text
-from rich.rule import Rule
 from rich.table import Table
 from rich.panel import Panel
 from rich.console import Group
 from rich.box import SIMPLE
 
-from anomaly_detection_engine.client.dashboards.styles import get_style_from_status, bold_dim
+from anomaly_detection_engine.client.dashboards.styles import get_style_from_status, rule
 from anomaly_detection_engine.schemas.translator_schema import MetricReport
 
 def anomaly_analysis(report: MetricReport, section: str = "Anomaly Analysis"):
     style = get_style_from_status(report.status)
-    header = Rule(
-        Text(section, style=bold_dim),
-        align="center"
-    )
+    header = rule(section)
 
     table = Table.grid(expand=True)
     table.add_column()

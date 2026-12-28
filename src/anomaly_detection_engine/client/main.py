@@ -1,13 +1,18 @@
-from rich.console import Console
+import asyncio
+import typer
+from anomaly_detection_engine.sims.translator import Translator
 
-from anomaly_detection_engine.schemas.translator_schema import MetricsOverview, MetricType
-from anomaly_detection_engine.schemas.dashboard_schema import ConnectionStatus
-from anomaly_detection_engine.client.dashboards.dashboard import dash
-from anomaly_detection_engine.sims.translator import dashboard
+producer_app = typer.Typer()
 
-def main(overview: MetricsOverview, connection_status: ConnectionStatus, active_metric: MetricType):
-    return dash(overview=overview, connection_status=connection_status, active_metric=active_metric)
+@producer_app.command("produce")
+def start_producing():
+    translator = Translator()
+    asyncio.run(translator.translate())
+
 
 if __name__ == "__main__":
-    console = Console()
-    console.print(main(dashboard, ConnectionStatus.LIVE, active_metric=MetricType.CPU))
+    # response = asyncio.run(
+    #     messenger.run(func_callable=runner)
+    # )
+    # print(response)
+    producer_app()

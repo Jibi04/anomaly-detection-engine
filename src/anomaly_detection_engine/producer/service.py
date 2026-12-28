@@ -7,8 +7,13 @@ from anomaly_detection_engine.schemas.producer_schema import (
     SystemMetrics, 
     MetricsSummary, 
     MetricsSnapshot, 
+    MetricRates,
     NetworkIOMetrics, 
-    VirtualMemoryMetrics, 
+    NetworkRates,
+    MemoryMetrics, 
+    MemoryRates,
+    VirtualMemory,
+    SwapMemory,
     DiskMetrics,
     CPUMetrics, CpuTimes
     )
@@ -23,7 +28,8 @@ class Producer:
         """Polls systems metrics from psutil"""
 
         cpu_percent = psutil.cpu_percent(interval=None)
-        memory = psutil.virtual_memory()._asdict()
+        virtual_memory = psutil.virtual_memory()._asdict()
+        swap_memory = psutil.swap_memory()._asdict()
         network = psutil.net_io_counters()._asdict()
         disk = psutil.disk_usage('/')._asdict()
 
@@ -38,13 +44,23 @@ class Producer:
                 cpu_times_percent=cpu_times
             ),
             network=NetworkIOMetrics(**network),
-            memory=VirtualMemoryMetrics(**memory),
+            memory=MemoryMetrics(
+                virtual = VirtualMemory(**virtual_memory),
+                swap = SwapMemory(**swap_memory)
+            ),
             disk=DiskMetrics(**disk)
         )
 
     @property
     def snapshot(self):
         return self.__get_metrics()
+
+    async def _publish(self, message: SystemMetrics, event_id):
+        yield ServerSentEvent(
+            id=event_id,
+            event="producer",
+            data=message
+        )
 
     async def collect(self):
         """Filters and Transforms metrics and returns only required snapshot."""
@@ -54,12 +70,24 @@ class Producer:
         sequence_id = 1
         start_time = time.monotonic()
         net_info_previous = None
+        swap_out_previous = 0
+        swap_in_previous = 0
 
         psutil.cpu_percent()
         while not self.shutdown_event.is_set():
             snapshot = self.__get_metrics()
             current_time = time.monotonic()
             elapsed_time = current_time - start_time
+            swap_in_current = snapshot.memory.swap.sin
+            swap_out_current = snapshot.memory.swap.sout
+
+            swap_out_rate = (swap_in_current - swap_in_previous) / elapsed_time
+            swap_in_rate = (swap_out_current - swap_out_previous) / elapsed_time
+
+            swap_in_previous = swap_in_current
+            swap_out_previous = swap_out_current
+
+
             if net_info_previous is None:
                 bytes_recv_rate = 0.0
                 packets_recv_rate = 0.0
@@ -70,26 +98,32 @@ class Producer:
                 start_time = current_time 
                 net_info_previous = snapshot.network
 
+            memory_rates = MemoryRates(swap_in_rate=swap_in_rate, swap_out_rate=swap_out_rate)
+            network_rates = NetworkRates(bytes_recv_rate=bytes_recv_rate, packets_recv_rate=packets_recv_rate)
+
+            rates = MetricRates(memory=memory_rates, network=network_rates)
             summary = MetricsSummary(
                 cpu_percent=snapshot.cpu.cpu_percent,
-                memory_percent=snapshot.memory.percent,
-                memory_available=snapshot.memory.available,
+                swap_in_rate=rates.memory.swap_in_rate,
+                swap_out_rate=rates.memory.swap_out_rate,
+                swap_percent=snapshot.memory.swap.percent,
+                virtual_percent=snapshot.memory.virtual.percent,
                 disk_percent=snapshot.disk.percent,
                 disk_available=(snapshot.disk.total - snapshot.disk.used),
-                bytes_recv_rate=bytes_recv_rate,
-                packets_recv_rate=packets_recv_rate,
-                context=snapshot
+                bytes_recv_rate=network_rates.bytes_recv_rate,
+                packets_recv_rate=network_rates.packets_recv_rate,
             )
 
-            yield ServerSentEvent(
-                event='producer',
-                id=str(sequence_id),
-                data=SystemMetrics(
+            yield self._publish(
+                event_id=str(sequence_id),
+                message=SystemMetrics(
                     sequence_id=sequence_id,
-                    metrics = summary
+                    metrics=snapshot,
+                    summary=summary,
+                    rates=rates
                 )
             )
-            
+
             await asyncio.sleep(SLEEP_TIME)
             sequence_id += 1
         logger.info("Producer Shutdown")
