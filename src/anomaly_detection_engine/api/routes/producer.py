@@ -2,7 +2,7 @@ import asyncio
 from fastapi import Depends, APIRouter
 from fastapi.responses import JSONResponse
 from anomaly_detection_engine.api.routes.base import create_event_stream
-from anomaly_detection_engine.producer.service import Producer
+from anomaly_detection_engine.stages.producer.service import Producer
 from anomaly_detection_engine.api.dependencies import get_producer_event
 
 producer = APIRouter(prefix="/producer")

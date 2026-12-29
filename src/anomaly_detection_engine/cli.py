@@ -1,8 +1,8 @@
 import typer
 import uvicorn
-from anomaly_detection_engine.client.main import producer_app
+from anomaly_detection_engine.stages.consumer.cli import dashboard_app
 app = typer.Typer()
-app.add_typer(producer_app, name="producer")
+app.add_typer(dashboard_app, name="dash")
 
 @app.command()
 def api():
