@@ -126,7 +126,7 @@ class Producer:
                 packets_recv_rate=network_rates.packets_recv_rate,
             )
 
-            yield self._publish(
+            self._publish(
                 event_id=str(sequence_id),
                 message=SystemMetrics(
                     sequence_id=sequence_id,
