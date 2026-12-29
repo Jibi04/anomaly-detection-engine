@@ -13,9 +13,9 @@ def anomaly_analysis(report: MetricReport, section: str = "Anomaly Analysis"):
 
     table = Table.grid(expand=True)
     table.add_column()
-    table.add_column()
+    table.add_column(justify="right")
 
-    score = Text(f"Score: {report.metric_info.observed_value:.2f}")
+    score = Text(f"Score: {report.metric_info.anomaly_score:.2f}")
     status = Text(f"Status: {report.status.capitalize()}", style=style)
     observation = Text(f"Observation: {report.intelligence}")
     recommendation = Text(f"Recommendation: {report.recommendation}")

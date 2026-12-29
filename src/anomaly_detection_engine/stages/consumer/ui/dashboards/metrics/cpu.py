@@ -28,7 +28,7 @@ def cpu_utilization(snapshot: MetricReport, section: str = "CPU Performance") ->
     table.add_column()
     table.add_column()
     table.add_column()
-    table.add_column()
+    table.add_column(justify="right")
 
 
     cpu_context = snapshot.metric_info.metadata.cpu_times_percent

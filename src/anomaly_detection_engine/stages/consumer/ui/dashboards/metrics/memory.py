@@ -73,7 +73,7 @@ def memory_utilization(snapshot: MetricReport, section: str = "Memory Utilizatio
 def memory_breakdown(snapshot: MetricReport, title: str = "Physical Memory", section: str="Memory Breakdown") -> Panel:
     style = get_style_from_status(snapshot.status)
     metadata: MemoryMetrics = snapshot.metric_info.metadata
-    rates: MemoryRates = snapshot.metric_info.context.rates.memory
+    rates: MemoryRates = snapshot.metric_info.context.memory.rates
 
     header = rule(section)
     swap = metadata.swap
