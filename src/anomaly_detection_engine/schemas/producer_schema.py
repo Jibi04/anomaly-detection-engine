@@ -2,7 +2,6 @@ import socket
 import time
 from pydantic import Field, field_validator
 from anomaly_detection_engine.schemas.base import Base
-from dataclasses import dataclass
 
 class BaseMetrics(Base):...
 
@@ -43,8 +42,7 @@ class CPUMetrics(BaseMetrics):
     per_core_util: tuple[float, float, float]
     cpu_times_percent: CpuTimes
 
-@dataclass
-class CpuTimes:
+class CpuTimes(BaseMetrics):
     user: float
     system: float
     idle: float

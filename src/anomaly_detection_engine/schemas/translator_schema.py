@@ -39,6 +39,7 @@ class MetricsOverview(Base):
     disk: MetricReport
 
 class MetricType(StrEnum):
+    OVERVIEW = "overview"
     DISK = "disk"
     MEMORY = "memory"
     NETWORK = "network"
