@@ -1,6 +1,6 @@
 import socket
 import time
-from pydantic import Field, field_validator
+from pydantic import Field, model_validator
 from anomaly_detection_engine.schemas.base import Base
 
 class BaseMetrics(Base):...
@@ -13,12 +13,12 @@ class SystemMetrics(Base):
     timestamp: float = Field(default_factory=time.time)
     hostname: str = Field(default_factory=socket.gethostname)
 
-    @field_validator('rates')
-    def update_rates(cls, value: MetricRates):
-        cls.metrics.memory.rates = value.memory
-        cls.metrics.network.rates = value.network
+    @model_validator(mode='after')
+    def update_rates(self):
+        self.metrics.memory.rates = self.rates.memory
+        self.metrics.network.rates = self.rates.network
 
-        return value
+        return self
 
 class MetricsSummary(Base):
     cpu_percent: float
