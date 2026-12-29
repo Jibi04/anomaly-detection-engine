@@ -1,0 +1,64 @@
+
+import redis
+import json
+import asyncio
+from anomaly_detection_engine.messages.redis.client import producer_config, translator_config, Redis, RedisConfig, BLOCK_TIMEOUT, BATCH_SIZE
+from anomaly_detection_engine.schemas.producer_schema import SystemMetrics
+from anomaly_detection_engine.schemas.translator_schema import MetricsOverview
+
+class Translator:
+    def __init__(self, client: redis.Redis, queue: asyncio.LifoQueue, shutdown_event: asyncio.Event, read_config: RedisConfig = producer_config, translate_config: RedisConfig = translator_config):
+        self.read_client = client
+        self.read_config = read_config
+        self.translate_config = translate_config
+        self.write_client = Redis.setup(self.translate_config)
+        self.shutdown_event = shutdown_event
+
+    def translate(self, data) -> None:
+        metrics = SystemMetrics.model_validate_json(data)
+        report: MetricsOverview = self.generate_report(metrics)
+        self.publish(report)
+
+    def publish(self, report: MetricsOverview) -> None:
+        self.write_client.xadd(
+            name=self.translate_config.stream_name,
+            fields={
+                "payload": report.model_dump_json()
+                },
+            id="*",
+            maxlen=10
+        )
+
+    def generate_report(self, metrics: SystemMetrics) -> MetricsOverview:...
+
+    def shutdown(self) -> None:
+        self.shutdown_event.set()
+
+    async def recieve(self):
+        self.shutdown_event.clear()
+        
+        while not self.shutdown_event.is_set():
+            messages = self.read_client.xreadgroup(
+                groupname=self.read_config.group_name,
+                consumername=self.read_config.worker,
+                streams={self.read_config.stream_name: ">"},
+                block=BLOCK_TIMEOUT
+            )
+
+            if not messages:
+                continue
+            try:
+                for _, entries in messages:
+                    for message_id, fields in entries:
+                        self.translate(fields["payload"])
+
+                        self.read_client.xack(
+                            self.read_config.stream_name,
+                            self.read_config.group_name,
+                            message_id
+                        )
+            except Exception:
+                raise
+            
+
+
